@@ -49,17 +49,7 @@ class DragState:
     def __init__(self):
         self.reset()
 
-    def reset(self):
-        self.moving_items = set()
-        self.moving_handle = None
-        self.start_x = 0
-        self.start_y = 0
 
-    @property
-    def moving(self):
-        yield from self.moving_items
-        if self.moving_handle:
-            yield self.moving_handle
 
 
 def on_drag_begin(gesture, start_x, start_y, drag_state, find_item_and_handle_at_point):
@@ -120,25 +110,8 @@ def moving_items(view):
             yield Move(item, view)
 
 
-def on_drag_update(gesture, offset_x, offset_y, drag_state):
-    view = gesture.get_widget()
-    x = drag_state.start_x + offset_x
-    y = drag_state.start_y + offset_y
-
-    for moving in drag_state.moving:
-        moving.move((x, y))
-
-    if not (0 <= x <= view.get_width() and 0 <= y <= view.get_height()):
-        view.clamp_item(view.selection.focused_item)
 
 
-def on_drag_end(gesture, offset_x, offset_y, drag_state):
-    for moving in drag_state.moving:
-        moving.stop_move((drag_state.start_x + offset_x, drag_state.start_y + offset_y))
-    if drag_state.moving_handle:
-        moving = drag_state.moving_handle
-        maybe_merge_segments(gesture.get_widget(), moving.item, moving.handle)
-    drag_state.reset()
 
 
 def order_handles(handles):
@@ -207,33 +180,3 @@ def maybe_split_segment(view, item, pos):
         return segment.split(cpos)
 
 
-def maybe_merge_segments(view, item, handle):
-    handles = item.handles()
-
-    # don't merge using first or last handle
-    if handles[0] is handle or handles[-1] is handle:
-        return
-
-    # ensure at least three handles
-    handle_index = handles.index(handle)
-    segment = handle_index - 1
-
-    # cannot merge starting from last segment
-    if segment == len(item.ports()) - 1:
-        segment = -1
-    assert segment >= 0 and segment < len(item.ports()) - 1
-
-    before = handles[handle_index - 1]
-    after = handles[handle_index + 1]
-    d, p = distance_line_point(before.pos, after.pos, handle.pos)
-
-    if d > 4:
-        return
-
-    try:
-        Segment(item, view.model).merge_segment(segment)
-    except ValueError:
-        pass
-    else:
-        if handle:
-            view.model.request_update(item)

@@ -18,12 +18,6 @@ def cursor(item: Union[Item, None], handle: Union[Handle, None], pos: Pos) -> st
 ELEMENT_CURSORS = ("nw-resize", "ne-resize", "se-resize", "sw-resize")
 
 
-@cursor.register
-def element_hover(item: Element, handle: Union[Handle, None], pos: Pos) -> str:
-    if handle:
-        index = item.handles().index(handle)
-        return ELEMENT_CURSORS[index] if index < 4 else DEFAULT_CURSOR
-    return DEFAULT_CURSOR
 
 
 LINE_CURSOR = "move"

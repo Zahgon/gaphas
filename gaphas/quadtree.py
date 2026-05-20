@@ -96,9 +96,6 @@ class Quadtree(Generic[T, D]):
         # Easy lookup item->(bounds, data)
         self._ids: dict[T, tuple[Bounds, D | None]] = {}
 
-    @property
-    def bounds(self) -> Bounds:
-        return self._bucket.bounds
 
     @property
     def soft_bounds(self) -> Bounds:
@@ -118,15 +115,7 @@ class Quadtree(Generic[T, D]):
         >>> qtree.bounds
         (0, 0, 0, 0)
         """
-        x_y_w_h = list(zip(*[d[0] for d in self._ids.values()]))
-        if not x_y_w_h:
-            return 0, 0, 0, 0
-        x0 = min(x_y_w_h[0])
-        y0 = min(x_y_w_h[1])
-        add = operator.add
-        x1 = max(map(add, x_y_w_h[0], x_y_w_h[2]))
-        y1 = max(map(add, x_y_w_h[1], x_y_w_h[3]))
-        return x0, y0, x1 - x0, y1 - y0
+        pass
 
     def add(self, item: T, bounds: Bounds, data: D | None = None) -> None:
         """Add an item to the tree.
@@ -200,11 +189,11 @@ class Quadtree(Generic[T, D]):
 
     def get_bounds(self, item: T) -> Bounds:
         """Return the bounding box for the given item."""
-        return self._ids[item][0]
+        pass
 
     def get_data(self, item: T) -> D | None:
         """Return the data for the given item, None if no data was provided."""
-        return self._ids[item][1]
+        pass
 
     def find_inside(self, rect: Bounds) -> set[T]:
         """Find all items in the given rectangle (x, y, with, height).

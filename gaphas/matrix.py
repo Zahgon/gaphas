@@ -72,31 +72,6 @@ class Matrix:
         self._matrix.translate(tx, ty)
         self.notify(old)
 
-    def set(
-        self,
-        xx: float | None = None,
-        yx: float | None = None,
-        xy: float | None = None,
-        yy: float | None = None,
-        x0: float | None = None,
-        y0: float | None = None,
-    ) -> None:
-        updated = False
-        m = self._matrix
-        old = self.tuple()
-        for name, val in (
-            ("xx", xx),
-            ("yx", yx),
-            ("xy", xy),
-            ("yy", yy),
-            ("x0", x0),
-            ("y0", y0),
-        ):
-            if val is not None and val != getattr(m, name):
-                setattr(m, name, val)
-                updated = True
-        if updated:
-            self.notify(old)
 
     def multiply(self, m: Matrix) -> Matrix:
         return Matrix(matrix=self._matrix.multiply(m._matrix))
@@ -116,8 +91,6 @@ class Matrix:
         m.invert()
         return m
 
-    def tuple(self) -> Matrixtuple:
-        return tuple(self)  # type: ignore[arg-type, return-value]
 
     def to_cairo(self) -> cairo.Matrix:
         return self._matrix

@@ -21,8 +21,7 @@ class PainterChain:
 
     def prepend(self, painter: Painter) -> PainterChain:
         """Add a painter to the beginning of the list of painters."""
-        self._painters.insert(0, painter)
-        return self
+        pass
 
     def paint(self, items: Collection[Item], cairo: CairoContext) -> None:
         """See Painter.paint()."""

@@ -102,17 +102,6 @@ class FreeHandCairoContext:
 
         cr.curve_to(c1_x, c1_y, c2_x, c2_y, x3, y3)
 
-    def rel_curve_to(self, dx1, dy1, dx2, dy2, dx3, dy3):
-        cr = self.cr
-        from_x, from_y = cr.get_current_point()
-        self.curve_to(
-            from_x + dx1,
-            from_y + dy1,
-            from_x + dx2,
-            from_y + dy2,
-            from_x + dx3,
-            from_y + dy3,
-        )
 
     def rectangle(self, x, y, width, height):
         x1 = x + width

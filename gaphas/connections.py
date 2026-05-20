@@ -59,15 +59,11 @@ class Connections:
         """Remove a previously assigned handler."""
         self._handlers.discard(handler)
 
-    def _on_constraint_solved(self, constraint):
-        for cinfo in self._connections.query(constraint=constraint):
-            for handler in self._handlers:
-                handler(cinfo)
 
     @property
     def solver(self) -> Solver:
         """The solver used by this connections instance."""
-        return self._solver
+        pass
 
     def solve(self) -> None:
         """Solve all constraints."""

@@ -82,9 +82,6 @@ class Matrices:
     def matrix(self) -> Matrix:
         return self._matrix
 
-    @property
-    def matrix_i2c(self) -> Matrix:
-        return self._matrix_i2c
 
 
 [NW, NE, SE, SW] = list(range(4))
@@ -151,8 +148,7 @@ class Element(Matrices):
     def width(self) -> float:
         """Width of the box, calculated as the distance from the left and right
         handle."""
-        h = self._handles
-        return float(h[SE].pos.x) - float(h[NW].pos.x)
+        pass
 
     @width.setter
     def width(self, width: float) -> None:
@@ -166,14 +162,12 @@ class Element(Matrices):
         >>> b._handles[SE].pos.x
         Variable(20, 40)
         """
-        h = self._handles
-        h[SE].pos.x = h[NE].pos.x = h[NW].pos.x + width
+        pass
 
     @property
     def height(self) -> float:
         """Height."""
-        h = self._handles
-        return float(h[SE].pos.y) - float(h[NW].pos.y)
+        pass
 
     @height.setter
     def height(self, height: float) -> None:
@@ -190,8 +184,7 @@ class Element(Matrices):
         >>> b._handles[SE].pos.y
         Variable(2, 40)
         """
-        h = self._handles
-        h[SE].pos.y = h[SW].pos.y = h[NW].pos.y + height
+        pass
 
     def handles(self) -> Sequence[Handle]:
         """Return a list of handles owned by the item."""
@@ -263,29 +256,11 @@ class Line(Matrices):
         self._orthogonal = False
         self._orthogonal_constraints: list[Constraint] = []
 
-    @property
-    def head(self) -> Handle:
-        return self._handles[0]
 
-    @property
-    def tail(self) -> Handle:
-        return self._handles[-1]
 
-    @property
-    def line_width(self) -> float:
-        return self._line_width
 
-    @line_width.setter
-    def line_width(self, line_width: float) -> None:
-        self._line_width = line_width
 
-    @property
-    def fuzziness(self) -> float:
-        return self._fuzziness
 
-    @fuzziness.setter
-    def fuzziness(self, fuzziness: float) -> None:
-        self._fuzziness = fuzziness
 
     def update_orthogonal_constraints(self) -> None:
         """Update the constraints required to maintain the orthogonal line."""
@@ -313,9 +288,6 @@ class Line(Matrices):
         """
         self._orthogonal_constraints = orthogonal_constraints
 
-    @property
-    def orthogonal(self) -> bool:
-        return self._orthogonal
 
     @orthogonal.setter
     def orthogonal(self, orthogonal: bool) -> None:
@@ -324,12 +296,8 @@ class Line(Matrices):
         >>> a.orthogonal
         False
         """
-        self._orthogonal = True
-        self.update_orthogonal_constraints()
+        pass
 
-    @property
-    def horizontal(self) -> bool:
-        return self._horizontal
 
     @horizontal.setter
     def horizontal(self, horizontal: bool) -> None:
@@ -341,14 +309,11 @@ class Line(Matrices):
         >>> line.horizontal
         False
         """
-        self._horizontal = horizontal
-        self.update_orthogonal_constraints()
+        pass
 
     def insert_handle(self, index: int, handle: Handle) -> None:
         self._handles.insert(index, handle)
 
-    def remove_handle(self, handle: Handle) -> None:
-        self._handles.remove(handle)
 
     def insert_port(self, index: int, port: Port) -> None:
         self._ports.insert(index, port)
@@ -362,21 +327,11 @@ class Line(Matrices):
         This destroys all previously created ports and should only be
         used when initializing the line.
         """
-        assert len(self._handles) >= 2, "Not enough segments"
-        handles = self._handles
-        self._ports = [
-            LinePort(h1.pos, h2.pos) for h1, h2 in zip(handles[:-1], handles[1:])
-        ]
+        pass
 
     def opposite(self, handle: Handle) -> Handle:
         """Given the handle of one end of the line, return the other end."""
-        handles = self._handles
-        if handle is handles[0]:
-            return handles[-1]
-        elif handle is handles[-1]:
-            return handles[0]
-        else:
-            raise KeyError("Handle is not an end handle")
+        pass
 
     def handles(self) -> Sequence[Handle]:
         """Return a list of handles owned by the item."""
@@ -408,11 +363,11 @@ class Line(Matrices):
 
     def draw_head(self, context: DrawContext) -> None:
         """Default head drawer: move cursor to the first handle."""
-        context.cairo.move_to(0, 0)
+        pass
 
     def draw_tail(self, context: DrawContext) -> None:
         """Default tail drawer: draw line to the last handle."""
-        context.cairo.line_to(0, 0)
+        pass
 
     def draw(self, context: DrawContext) -> None:
         """Draw the line itself.

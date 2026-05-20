@@ -43,9 +43,6 @@ class PanState:
     def __init__(self):
         self.reset()
 
-    def reset(self):
-        self.h = 0
-        self.v = 0
 
 
 def pan_tool() -> Gtk.GestureDrag:
@@ -66,12 +63,5 @@ def on_drag_begin(gesture, start_x, start_y, pan_state):
     gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
 
-def on_drag_update(gesture, offset_x, offset_y, pan_state):
-    view = gesture.get_widget()
-    view.matrix.set(x0=pan_state.h + offset_x, y0=pan_state.v + offset_y)
-    set_cursor(view, "move")
 
 
-def on_drag_end(gesture, _offset_x, _offset_y):
-    view = gesture.get_widget()
-    set_cursor(view, "default")

@@ -40,8 +40,7 @@ from gaphas.model import View
 
 def instant_cairo_context():
     """A simple Cairo context, not attached to any window."""
-    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 0, 0)
-    return cairo.Context(surface)
+    pass
 
 
 class Canvas:
@@ -54,13 +53,7 @@ class Canvas:
         self._registered_views = set()
         self._connections.add_handler(self._on_constraint_solved)
 
-    @property
-    def solver(self):
-        return self._connections.solver
 
-    @property
-    def connections(self) -> Connections:
-        return self._connections
 
     def add(self, item, parent=None, index=None):
         """Add an item to the canvas.
@@ -105,7 +98,7 @@ class Canvas:
 
     def reparent(self, item, parent, index=None):
         """Set new parent for an item."""
-        self._tree.move(item, parent, index)
+        pass
 
     def get_all_items(self) -> Iterable[Item]:
         """Get a list of all items.
@@ -135,7 +128,7 @@ class Canvas:
         >>> c.get_root_items() # doctest: +ELLIPSIS
         [<gaphas.item.Item ...>]
         """
-        return self._tree.get_children(None)
+        pass
 
     def get_parent(self, item: Item) -> Item | None:
         """See `tree.Tree.get_parent()`.
@@ -229,7 +222,7 @@ class Canvas:
 
     def request_matrix_update(self, item):
         """Schedule only the matrix to be updated."""
-        self.request_update(item)
+        pass
 
     def update_now(self, dirty_items):
         """Perform an update of the items that requested an update."""
@@ -260,17 +253,6 @@ class Canvas:
         """
         self._registered_views.discard(view)
 
-    def _on_constraint_solved(self, cinfo: Connection) -> None:
-        dirty_items = set()
-        known_items = set(self._tree.nodes)
-        item = cinfo.item
-        if item and item in known_items:
-            dirty_items.add(item)
-        connected = cinfo.connected
-        if connected and connected in known_items:
-            dirty_items.add(connected)
-        if dirty_items:
-            self._update_views(dirty_items)
 
     def _update_views(self, dirty_items=(), removed_items=()):
         """Send an update notification to all registered views."""

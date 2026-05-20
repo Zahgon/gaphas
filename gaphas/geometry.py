@@ -65,25 +65,9 @@ class Rectangle:
             self.y = y
             self.height = height
 
-    @property
-    def x1(self) -> float:
-        return self.x + self.width
 
-    @x1.setter
-    def x1(self, x1: float) -> None:
-        width = x1 - self.x
-        width = max(width, 0)
-        self.width = width
 
-    @property
-    def y1(self) -> float:
-        return self.y + self.height
 
-    @y1.setter
-    def y1(self, y1: float) -> None:
-        height = y1 - self.y
-        height = max(height, 0)
-        self.height = height
 
     def expand(self, delta: float) -> None:
         """
@@ -99,7 +83,7 @@ class Rectangle:
 
     def tuple(self) -> tuple[float, float, float, float]:
         """A type safe version of `tuple(rectangle)`."""
-        return (self.x, self.y, self.width, self.height)
+        pass
 
     def __repr__(self) -> str:
         """
@@ -565,10 +549,4 @@ def rectangle_clip(recta: Rect, rectb: Rect) -> Rect | None:
     >>> rectangle_clip((0, 0, 20, 20), (10, 10, 20, 20))
     (10, 10, 10, 10)
     """
-    ax, ay, aw, ah = recta
-    bx, by, bw, bh = rectb
-    x = max(ax, bx)
-    y = max(ay, by)
-    w = min(ax + aw, bx + bw) - x
-    h = min(ay + ah, by + bh) - y
-    return None if w < 0 or h < 0 else (x, y, w, h)
+    pass

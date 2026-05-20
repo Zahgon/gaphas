@@ -253,10 +253,6 @@ class BalanceConstraint(BaseConstraint):
         if self.balance is None:
             self.update_balance()
 
-    def update_balance(self):
-        b1, b2 = self.band
-        w = b2 - b1
-        self.balance = (self.v - b1) / w if w != 0 else 0
 
     def solve_for(self, var):
         b1, b2 = self.band
@@ -299,17 +295,7 @@ class LineConstraint(BaseConstraint):
         >>> point
         (Variable(20, 20), Variable(6, 20))
         """
-        sx, sy = self._line[0]
-        ex, ey = self._line[1]
-        px, py = self._point
-
-        try:
-            self.ratio = float(px.value - sx.value) / float(ex.value - sx.value)
-        except ZeroDivisionError:
-            try:
-                self.ratio = float(py.value - sy.value) / float(ey.value - sy.value)
-            except ZeroDivisionError:
-                self.ratio = 0.0
+        pass
 
     def solve_for(self, var=None):
         self._solve()

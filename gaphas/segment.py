@@ -108,38 +108,7 @@ class LineSegment:
          count
             Amount of segments to be merged (minimum 2).
         """
-        item = self.item
-        if len(item.ports()) < 2:
-            raise ValueError("Cannot merge line with one segment")
-        if item.orthogonal and len(item.ports()) < 1 + count:
-            raise ValueError("Cannot merge orthogonal line to one segment")
-        if segment < 0 or segment >= len(item.ports()):
-            raise ValueError("Incorrect segment")
-        if count < 2 or segment + count > len(item.ports()):
-            raise ValueError("Incorrect count of segments")
-
-        # remove handle and ports which share position with handle
-        deleted_handles = item.handles()[segment + 1 : segment + count]
-        deleted_ports = item.ports()[segment : segment + count]
-        for h in deleted_handles:
-            item.remove_handle(h)
-        for p in deleted_ports:
-            item.remove_port(p)
-
-        # create new port, which replaces old ports destroyed due to
-        # deleted handle
-        p1 = item.handles()[segment].pos
-        p2 = item.handles()[segment + 1].pos
-        port = LinePort(p1, p2)
-        item.insert_port(segment, port)
-
-        # force orthogonal constraints to be recreated
-        item.update_orthogonal_constraints()
-
-        self.recreate_constraints()
-        self.model.request_update(item)
-
-        return deleted_handles, deleted_ports
+        pass
 
     def recreate_constraints(self):
         """Create connection constraints between connecting lines and an item.
@@ -177,11 +146,6 @@ class LineSegment:
             model.connections.reconnect_item(item, handle, port, constraint=constraint)
 
 
-def segment_tool(view):
-    print(
-        "WARNING: You're using segment_tool(). Remove all uses of segment_tool() from your code. It's handled by item_tool now."
-    )
-    return None
 
 
 class LineSegmentPainter:
@@ -209,17 +173,3 @@ class LineSegmentPainter:
                 draw_handle(cairo, vx, vy, size=9.0, corner=1.5)
 
 
-@cursor.register
-def line_segment_hover(item: Line, handle: Union[Handle, None], pos: Pos) -> str:
-    if not handle:
-        handles = item.handles()
-        if any(
-            distance_point_point_fast(
-                pos, ((h1.pos.x + h2.pos.x) / 2, (h1.pos.y + h2.pos.y) / 2)
-            )
-            <= 4.5
-            for h1, h2 in zip(handles, handles[1:])
-        ):
-            return LINE_CURSOR
-        return DEFAULT_CURSOR
-    return line_hover(item, handle, pos)

@@ -26,8 +26,6 @@ class Port:
 
         self._connectable = True
 
-    def _set_connectable(self, connectable: bool) -> None:
-        self._connectable = connectable
 
     connectable = property(lambda s: s._connectable, _set_connectable)
 

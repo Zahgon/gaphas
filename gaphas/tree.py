@@ -27,9 +27,6 @@ class Tree(Generic[T]):
         # For easy and fast lookups, also maintain a child -> parent mapping
         self._parents: dict[T, T] = {}
 
-    @property
-    def nodes(self) -> Sequence[T]:
-        return list(self._nodes)
 
     def get_parent(self, node: T) -> T | None:
         """Return the parent item of ``node``.
@@ -101,12 +98,7 @@ class Tree(Generic[T]):
             ...
         IndexError: list index out of range
         """
-        parent = self.get_parent(node)
-        siblings = self._children[parent]
-        index = siblings.index(node) - 1
-        if index < 0:
-            raise IndexError("list index out of range")
-        return siblings[index]
+        pass
 
     def get_all_children(self, node: T) -> Iterable[T]:
         """Iterate all children (and children of children and so forth)
@@ -122,10 +114,7 @@ class Tree(Generic[T]):
         >>> list(tree.get_all_children('n1'))
         ['n2', 'n3']
         """
-        children = self.get_children(node)
-        for c in children:
-            yield c
-            yield from self.get_all_children(c)
+        pass
 
     def get_ancestors(self, node: T) -> Iterable[T]:
         """Iterate all parents and parents of parents, etc.
@@ -143,10 +132,7 @@ class Tree(Generic[T]):
         >>> list(tree.get_ancestors('n1'))
         []
         """
-        parent = self.get_parent(node)
-        while parent:
-            yield parent
-            parent = self.get_parent(parent)
+        pass
 
     def order(self, items: Iterable[T]) -> Iterable[T]:
         items_set = set(items)
@@ -231,10 +217,7 @@ class Tree(Generic[T]):
         children of the reparented node are concerned. Only the position
         in the _nodes list changes.
         """
-        self._nodes.remove(node)
-        self._add_to_nodes(node, parent)
-        for c in self._children[node]:
-            self._reparent_nodes(c, node)
+        pass
 
     def move(self, node: T, parent: T | None, index: int | None = None) -> None:
         """Set new parent for a ``node``. ``Parent`` can be ``None``,
@@ -267,18 +250,4 @@ class Tree(Generic[T]):
         >>> tree.nodes
         ['n4', 'n1', 'n3', 'n2']
         """
-        if parent is self.get_parent(node):
-            return
-
-        # Remove all node references:
-        old_parent = self.get_parent(node)
-        self._children[old_parent].remove(node)
-        self._nodes.remove(node)
-        if old_parent:
-            del self._parents[node]
-
-        self._add(node, parent, index)
-
-        # reorganize children in nodes list
-        for c in self._children[node]:
-            self._reparent_nodes(c, node)
+        pass

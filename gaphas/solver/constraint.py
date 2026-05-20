@@ -44,7 +44,7 @@ class BaseConstraint:
     def variables(self):
         """Return an iterator which iterates over the variables that are held
         by this constraint."""
-        return self._variables
+        pass
 
     def add_handler(self, handler: Callable[[Constraint], None]) -> None:
         if not self._handlers:
@@ -62,9 +62,6 @@ class BaseConstraint:
         for handler in self._handlers:
             handler(self)
 
-    def _propagate(self, variable, _old):
-        self.mark_dirty(variable)
-        self.notify()
 
     def weakest(self):
         """Return the weakest variable.
@@ -78,16 +75,7 @@ class BaseConstraint:
         """Mark variable dirty and if possible move it to the end of
         Constraint.weakest list to maintain weakest variable invariants (see
         gaphas.solver module documentation)."""
-
-        if isinstance(var, Variable):
-            key = (id(var), var)
-            try:
-                self._weakest.remove(key)
-            except ValueError:
-                return
-            else:
-                self._weakest.append(key)
-                return
+        pass
 
     def solve(self):
         """Solve the constraint.
@@ -114,9 +102,6 @@ class MultiConstraint:
     def __init__(self, *constraints: Constraint):
         self._constraints = constraints
 
-    @property
-    def constraints(self) -> Collection[Constraint]:
-        return self._constraints
 
     def add_handler(self, handler: Callable[[Constraint], None]) -> None:
         for c in self._constraints:

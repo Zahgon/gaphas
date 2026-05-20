@@ -97,12 +97,6 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
         self.set_focusable(True)
         self.connect_after("resize", GtkView.on_resize)
 
-        def alignment_updated(x: float | None, y: float | None) -> None:
-            if self._model:
-                if x is not None:
-                    self.matrix.set(x0=x)
-                if y is not None:
-                    self.matrix.set(y0=y)
 
         self._scrolling = Scrolling(alignment_updated)
 
@@ -122,11 +116,7 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
         self._selection.add_handler(self.on_selection_update)
         self._matrix.add_handler(self.on_matrix_update)
 
-    def do_get_property(self, prop: str) -> object:
-        return self._scrolling.get_property(prop)
 
-    def do_set_property(self, prop: str, value: object) -> None:
-        self._scrolling.set_property(prop, value)
 
     @property
     def matrix(self) -> Matrix:
@@ -167,53 +157,43 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
     @property
     def painter(self) -> Painter:
         """Painter for drawing the view."""
-        return self._painter
+        pass
 
-    @painter.setter
-    def painter(self, painter: Painter) -> None:
-        self._painter = painter
 
     @property
     def bounding_box_painter(self) -> ItemPainterType:
         """Special painter for calculating item bounding boxes."""
-        return self._bounding_box_painter
+        pass
 
-    @bounding_box_painter.setter
-    def bounding_box_painter(self, painter: ItemPainterType) -> None:
-        self._bounding_box_painter = painter
 
     @property
     def selection(self) -> Selection:
         """Selected, focused and hovered items."""
-        return self._selection
+        pass
 
     @selection.setter
     def selection(self, selection: Selection) -> None:
         """Selected, focused and hovered items."""
-        self._selection = selection
-        if self._model:
-            self.request_update(self._model.get_all_items())
+        pass
 
     @property
     def bounding_box(self) -> Rectangle:
         """The bounding box of the complete view, relative to the view port."""
-        return Rectangle(*transform_rectangle(self._matrix, self._qtree.soft_bounds))
+        pass
 
     @property
     def hadjustment(self) -> Gtk.Adjustment:
         """Gtk adjustment object for use with a scrollbar."""
-        return self._scrolling.hadjustment
+        pass
 
     @property
     def vadjustment(self) -> Gtk.Adjustment:
         """Gtk adjustment object for use with a scrollbar."""
-        return self._scrolling.vadjustment
+        pass
 
     def clamp_item(self, item):
         """Update adjustments so the item is located inside the view port."""
-        x, y, w, h = self.get_item_bounding_box(item).tuple()
-        self.hadjustment.clamp_page(x, x + w)
-        self.vadjustment.clamp_page(y, y + h)
+        pass
 
     def add_controller(self, *controllers: Gtk.EventController) -> None:
         """Add a controller."""
@@ -258,9 +238,7 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
 
     def get_item_bounding_box(self, item: Item) -> Rectangle:
         """Get the bounding box for the item, in view coordinates."""
-        return Rectangle(
-            *transform_rectangle(self._matrix, self._qtree.get_bounds(item))
-        )
+        pass
 
     def request_update(
         self,
@@ -300,8 +278,6 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
                 self.update_scrolling()
             self.update_back_buffer()
 
-        def clear_task(task):
-            self._update_task = None
 
         if not self._update_task:
             self._update_task = asyncio.create_task(_update())
@@ -353,90 +329,16 @@ class GtkView(Gtk.DrawingArea, Gtk.Scrollable):
 
         self._scrolling.update_adjustments(self.get_width(), self.get_height(), bounds)
 
-    def _debug_draw_bounding_box(self, cr, width, height):
-        for item in self.get_items_in_rectangle((0, 0, width, height)):
-            try:
-                b = self.get_item_bounding_box(item)
-            except KeyError:
-                pass  # No bounding box right now..
-            else:
-                cr.save()
-                cr.identity_matrix()
-                cr.set_source_rgb(0.8, 0, 0)
-                cr.set_line_width(1.0)
-                cr.rectangle(*b)
-                cr.stroke()
-                cr.restore()
 
-    def _debug_draw_quadtree(self, cr):
-        def draw_qtree_bucket(bucket: QuadtreeBucket) -> None:
-            cr.rectangle(*bucket.bounds)
-            cr.stroke()
-            for b in bucket._buckets:
-                draw_qtree_bucket(b)
 
-        cr.set_source_rgb(0, 0, 0.8)
-        cr.set_line_width(1.0)
-        draw_qtree_bucket(self._qtree._bucket)
 
-    def do_realize(self) -> None:
-        Gtk.DrawingArea.do_realize(self)
 
-        if self._model:
-            # Ensure updates are propagated
-            self._model.register_view(self)
-            self.request_update(self._model.get_all_items())
 
-    def do_unrealize(self) -> None:
-        if self._model:
-            self._model.unregister_view(self)
 
-        Gtk.DrawingArea.do_unrealize(self)
-
-    def on_selection_update(self, item: Item | None) -> None:
-        if self._model:
-            if item is None:
-                self.request_update(self._model.get_all_items())
-            elif item in self._model.get_all_items():
-                self.request_update((item,))
-
-    def on_matrix_update(self, matrix, old_matrix_values):
-        # Test if scale or rotation changed
-        if not all(map(isclose, matrix, old_matrix_values[:4])):
-            self.update_scrolling()
-        self._scrolling.update_position(matrix[4], matrix[5])
-        self.update_back_buffer()
-
-    def on_resize(self, _width: int, _height: int) -> None:
-        self.update_scrolling()
-        if self.get_realized():
-            self._back_buffer_needs_resizing = True
-            self.update_back_buffer()
-        else:
-            self._back_buffer = None
 
     def update_back_buffer(self) -> None:
         self.queue_draw()
 
-    def do_snapshot(self, snapshot):
-        if self.model:
-            width = self.get_width()
-            height = self.get_height()
-            r = Graphene.Rect()
-            r.init(0, 0, width, height)
-            cr = snapshot.append_cairo(r)
-            cr.set_matrix(self.matrix.to_cairo())
-            cr.save()
-            cr.set_tolerance(PAINT_TOLERANCE)
-            items = self.get_items_in_rectangle((0, 0, width, height))
-            self.painter.paint(list(items), cr)
-            cr.restore()
-
-            if DEBUG_DRAW_BOUNDING_BOX:
-                self._debug_draw_bounding_box(cr, width, height)
-
-            if DEBUG_DRAW_QUADTREE:
-                self._debug_draw_quadtree(cr)
 
 
 def transform_rectangle(matrix: Matrix, rect: Rect) -> Rect:

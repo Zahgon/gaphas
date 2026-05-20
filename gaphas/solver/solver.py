@@ -63,18 +63,8 @@ class Solver:
         """Remove a previously assigned handler."""
         self._handlers.discard(handler)
 
-    def _notify(self, constraint: Constraint) -> None:
-        my_constraint = self._find_containing_constraint(constraint)
-        for handler in self._handlers:
-            handler(my_constraint)
 
-    @functools.lru_cache()
-    def _find_containing_constraint(self, constraint: Constraint) -> Constraint:
-        return find_containing_constraint(constraint, self._constraints) or constraint
 
-    @property
-    def constraints(self) -> Collection[Constraint]:
-        return self._constraints
 
     def add_constraint(self, constraint: Constraint) -> Constraint:
         """Add a constraint. The actual constraint is returned, so the
@@ -112,17 +102,12 @@ class Solver:
 
     def request_resolve_constraint(self, c: Constraint) -> None:
         """Request resolving a constraint."""
-        if not self._solving:
-            if c in self._marked_cons:
-                self._marked_cons.remove(c)
-            self._marked_cons.append(c)
-        elif self._marked_cons.count(c) < self._resolve_limit:
-            self._marked_cons.append(c)
+        pass
 
     @property
     def needs_solving(self) -> bool:
         """Return if there are constraints that need solving."""
-        return bool(self._marked_cons)
+        pass
 
     def solve(self) -> None:  # sourcery skip: while-to-for
         """Solve (dirty) constraints."""
@@ -148,18 +133,3 @@ class Solver:
             self._solving = False
 
 
-def find_containing_constraint(
-    constraint: Constraint, constraints: Collection[Constraint]
-) -> Constraint | None:
-    if constraint in constraints:
-        return constraint
-
-    return next(
-        (
-            find_containing_constraint(cs, constraints)
-            for cs in constraints
-            if isinstance(cs, ContainsConstraints)
-            and find_containing_constraint(constraint, cs.constraints)
-        ),
-        None,
-    )

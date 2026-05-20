@@ -48,15 +48,5 @@ def on_drag_begin(gesture, start_x, start_y, placement_state):
         placement_state.moving.start_move((start_x, start_y))
 
 
-def on_drag_update(gesture, offset_x, offset_y, placement_state):
-    if placement_state.moving:
-        placement_state.moving.move(
-            (placement_state.start_x + offset_x, placement_state.start_y + offset_y)
-        )
 
 
-def on_drag_end(gesture, offset_x, offset_y, placement_state):
-    if placement_state.moving:
-        placement_state.moving.stop_move(
-            (placement_state.start_x + offset_x, placement_state.start_y + offset_y)
-        )

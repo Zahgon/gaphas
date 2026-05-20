@@ -48,7 +48,7 @@ class Handle:
         >>> h.pos
         <Position object on (20, 15)>
         """
-        self._pos.pos = pos
+        pass
 
     pos: TypedProperty[Position, Position | SupportsFloatPos]
     pos = property(lambda s: s._pos, _set_pos, doc="The Handle's position")
@@ -56,38 +56,26 @@ class Handle:
     @property
     def connectable(self) -> bool:
         """Can this handle actually connectect to a port?"""
-        return self._connectable
+        pass
 
-    @connectable.setter
-    def connectable(self, connectable: bool) -> None:
-        self._connectable = connectable
 
     @property
     def movable(self) -> bool:
         """Can this handle be moved by a mouse pointer?"""
-        return self._movable
+        pass
 
-    @movable.setter
-    def movable(self, movable: bool) -> None:
-        self._movable = movable
 
     @property
     def visible(self) -> bool:
         """Is this handle visible to the user?"""
-        return self._visible
+        pass
 
-    @visible.setter
-    def visible(self, visible: bool) -> None:
-        self._visible = visible
 
     @property
     def glued(self) -> bool:
         """Is the handle being moved and about to be connected?"""
-        return self._glued
+        pass
 
-    @glued.setter
-    def glued(self, glued: bool) -> None:
-        self._glued = glued
 
     def __str__(self) -> str:
         return f"<{self.__class__.__name__} object on ({self._pos.x}, {self._pos.y})>"

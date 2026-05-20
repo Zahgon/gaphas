@@ -92,7 +92,7 @@ class Variable:
     @property
     def strength(self) -> int:
         """Strength."""
-        return self._strength
+        pass
 
     def dirty(self) -> None:
         """Mark the variable dirty in all attached constraints.
@@ -101,7 +101,7 @@ class Variable:
         solve all dependent constraints, i.e. two equals constraints
         between 3 variables.
         """
-        self.notify(self._value)
+        pass
 
     def set_value(self, value: SupportsFloat) -> None:
         oldval = self._value

@@ -10,8 +10,6 @@ class RubberbandState:
     def __init__(self) -> None:
         self.reset()
 
-    def reset(self) -> None:
-        self.x0 = self.y0 = self.x1 = self.y1 = 0
 
 
 class RubberbandPainter:
@@ -56,22 +54,5 @@ def on_drag_begin(gesture, start_x, start_y, rubberband_state):
         rubberband_state.y0 = rubberband_state.y1 = start_y
 
 
-def on_drag_update(gesture, offset_x, offset_y, rubberband_state):
-    rubberband_state.x1 = rubberband_state.x0 + offset_x
-    rubberband_state.y1 = rubberband_state.y0 + offset_y
-    view = gesture.get_widget()
-    view.update_back_buffer()
 
 
-def on_drag_end(gesture, offset_x, offset_y, rubberband_state):
-    view = gesture.get_widget()
-    x0 = rubberband_state.x0
-    y0 = rubberband_state.y0
-    x1 = x0 + offset_x
-    y1 = y0 + offset_y
-    items = view.get_items_in_rectangle(
-        (min(x0, x1), min(y0, y1), abs(x1 - x0), abs(y1 - y0)), contain=True
-    )
-    view.selection.select_items(*items)
-    rubberband_state.reset()
-    view.update_back_buffer()

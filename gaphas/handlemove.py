@@ -37,26 +37,7 @@ class ItemHandleMove:
             self.handle.glued = True
             model.connections.solver.remove_constraint(cinfo.constraint)
 
-    def move(self, pos: Pos) -> None:
-        item = self.item
-        view = self.view
-        assert view.model
 
-        v2i = view.get_matrix_v2i(item)
-
-        x, y = v2i.transform_point(*pos)
-
-        self.handle.pos = (x, y)
-
-        self.handle.glued = bool(self.glue(pos))
-
-        # do not request matrix update as matrix recalculation will be
-        # performed due to item normalization if required
-        view.model.request_update(item)
-
-    def stop_move(self, pos: Pos) -> None:
-        self.handle.glued = False
-        self.connect(pos)
 
     def glue(
         self, pos: Pos, distance: int = GLUE_DISTANCE

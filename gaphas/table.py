@@ -47,9 +47,6 @@ class Table(Generic[T]):
         # create data structure, which acts as cache
         self._index: dict[str, dict[object, set[object]]] = {n: {} for n in fields}
 
-    @property
-    def columns(self) -> Type[T]:
-        return self._type
 
     def insert(self, *values: object) -> None:
         """Add a set of values to the store.
